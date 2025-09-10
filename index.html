@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WakeLock — keep screen awake</title>
+  <style>
+    :root{
+      --bg:#0b0b0d; --panel:#0f1720; --muted:#9aa3ad; --accent:#6ee7b7; --glass: rgba(255,255,255,0.03);
+      --btn-padding:16px 28px; --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; background:linear-gradient(180deg,var(--bg), #060607); color:#e6eef3; display:flex; align-items:center; justify-content:center;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .card{
+      background:linear-gradient(180deg,var(--panel), rgba(10,12,15,0.85)); border-radius:18px; padding:36px; width:min(720px,92vw); box-shadow:0 10px 30px rgba(0,0,0,0.6);
+      text-align:center;
+    }
+    h1{margin:0; font-size:20px; font-weight:600; letter-spacing:0.2px}
+    p.lead{margin:8px 0 22px; color:var(--muted); font-size:13px}
+    .status{margin:18px 0; font-size:13px; color:var(--muted)}
+    .indicator{display:inline-block; vertical-align:middle; width:10px; height:10px; border-radius:50%; margin-right:8px; box-shadow:0 0 8px rgba(0,0,0,0.6)}
+    .indicator.on{background:var(--accent); box-shadow:0 0 12px rgba(110,231,183,0.18)}
+    .indicator.off{background:#26313a}
+    button.toggle{
+      appearance:none; border:0; background:var(--glass); color:var(--accent); padding:var(--btn-padding); border-radius:12px; font-weight:600; font-size:15px; cursor:pointer;
+      transition:transform .12s ease, background .12s ease, color .12s ease;
+      backdrop-filter: blur(6px);
+    }
+    button.toggle:active{transform:translateY(1px) scale(.995)}
+    .note{margin-top:14px; color:var(--muted); font-size:12px}
+    a.link{color:var(--accent); text-decoration:none}
+    footer{margin-top:20px; font-size:12px; color:var(--muted)}
+    .credits{margin-top:18px; font-size:13px; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:6px}
+    .socials{display:flex; gap:14px; justify-content:center; margin-top:6px}
+    .socials a{color:var(--accent); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--glass); transition:background .2s ease}
+    .socials a:hover{background:rgba(110,231,183,0.08)}
+    .socials svg{width:16px; height:16px;}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>WakeLock — keep screen awake</h1>
+    <p class="lead">Prevent the device screen from sleeping. Tap the button below to toggle a screen wake lock. Works on supported browsers (usually mobile).</p>
+
+    <div class="status" aria-live="polite">
+      <span id="dot" class="indicator off" aria-hidden="true"></span>
+      <span id="statusText">Wake Lock is <strong>inactive</strong></span>
+    </div>
+
+    <button id="toggleBtn" class="toggle" type="button" aria-pressed="false">Enable Wake Lock</button>
+
+    <p class="note">If your browser doesn't support the Wake Lock API, the button will show a message. On some platforms the lock is released when the page is hidden — the app will try to re-enable it when you return.</p>
+
+    <footer>Made with ✨ • Dark theme to reduce eye strain</footer>
+
+    <div class="credits">
+      <span>Designed by <strong>Mert Karaca</strong></span>
+      <div class="socials">
+        <a href="https://github.com/MertKRC" target="_blank" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .8.1-.7.4-1.1.7-1.3-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.1-3.2 0-.2-.5-1.3.1-2.7 0 0 .9-.3 2.8 1.1.9-.2 1.9-.3 2.9-.3s2 .1 2.9.3c1.9-1.3 2.8-1.1 2.8-1.1.6 1.4.1 2.5.1 2.7.7.9 1.1 1.9 1.1 3.2 0 4.5-2.8 5.4-5.4 5.8.4.3.7.9.7 1.8v2.6c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/mertkrc/" target="_blank" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M20.45 20.45h-3.55v-5.4c0-1.3 0-3-1.85-3s-2.1 1.4-2.1 2.9v5.5h-3.55V9h3.4v1.6h.05c.5-.9 1.7-1.9 3.55-1.9 3.8 0 4.5 2.5 4.5 5.7v6.05zM5.35 7.35a2.06 2.06 0 01-2.05-2.05c0-1.15.9-2.05 2.05-2.05 1.15 0 2.05.9 2.05 2.05s-.9 2.05-2.05 2.05zm1.8 13.1H3.55V9h3.6v11.45zM22.25 0H1.75C.8 0 0 .8 0 1.75v20.5C0 23.2.8 24 1.75 24h20.5c.95 0 1.75-.8 1.75-1.75V1.75C24 .8 23.2 0 22.25 0z"/></svg>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Wake Lock web app - single-file
+    let wakeLock = null;
+    const btn = document.getElementById('toggleBtn');
+    const statusText = document.getElementById('statusText');
+    const dot = document.getElementById('dot');
+
+    function updateUI(active){
+      if(active){
+        dot.classList.remove('off'); dot.classList.add('on');
+        statusText.innerHTML = 'Wake Lock is <strong>active</strong>';
+        btn.textContent = 'Disable Wake Lock';
+        btn.setAttribute('aria-pressed','true');
+      } else {
+        dot.classList.remove('on'); dot.classList.add('off');
+        statusText.innerHTML = 'Wake Lock is <strong>inactive</strong>';
+        btn.textContent = 'Enable Wake Lock';
+        btn.setAttribute('aria-pressed','false');
+      }
+    }
+
+    async function requestWakeLock(){
+      if(!('wakeLock' in navigator)){
+        alert('Wake Lock API not supported on this browser. Try a modern mobile browser (Chrome/Edge on Android, Safari iOS 16+).');
+        return false;
+      }
+      try{
+        wakeLock = await navigator.wakeLock.request('screen');
+        // release event handler
+        wakeLock.addEventListener('release', () => {
+          console.log('Wake Lock released');
+          updateUI(false);
+        });
+        updateUI(true);
+        return true;
+      }catch(err){
+        console.error('Failed to acquire wake lock:', err);
+        alert('Could not enable Wake Lock: ' + (err && err.message ? err.message : err));
+        return false;
+      }
+    }
+
+    async function releaseWakeLock(){
+      try{
+        if(wakeLock){
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      }catch(err){
+        console.error('Error releasing wake lock:', err);
+      } finally {
+        updateUI(false);
+      }
+    }
+
+    btn.addEventListener('click', async () => {
+      if(wakeLock){
+        await releaseWakeLock();
+      } else {
+        await requestWakeLock();
+      }
+    });
+
+    // If page becomes hidden, some browsers release the wake lock. Try to re-request when visible again
+    document.addEventListener('visibilitychange', async () => {
+      if(document.visibilityState === 'visible' && btn.getAttribute('aria-pressed') === 'true'){
+        // attempt to re-request
+        await requestWakeLock();
+      }
+    });
+
+    // On unload, release if needed
+    window.addEventListener('pagehide', async () => {
+      await releaseWakeLock();
+    });
+
+    // Initialize UI
+    updateUI(false);
+  </script>
+</body>
+</html>
