@@ -21,7 +21,6 @@ The Screen Wake Lock project encompasses the following key components:
 - **Dark Theme**: Minimal, eye-friendly dark design.  
 - **One-Click Control**: Single button to enable or disable screen wake lock.  
 - **Responsive Layout**: Works seamlessly on multiple screen sizes.  
-- **Attribution Section**: Includes GitHub and LinkedIn profile links for easy connection.
 
 ---
 
